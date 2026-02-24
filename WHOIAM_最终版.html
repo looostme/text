@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WHOIAM - 东方哲学坐标测绘系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Noto Serif SC', Georgia, serif; background-color: #0c0a09; }
+    .step { display: none; }
+    .step.active { display: flex; }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+  </style>
+</head>
+<body class="text-stone-200">
+  <div id="app" class="min-h-screen">
+    
+    <!-- 步骤1：输入兑换码 -->
+    <div id="step1" class="step active flex-col items-center justify-center min-h-screen px-4 py-8">
+      <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-bold mb-2 text-stone-100">WHOIAM</h1>
+          <p class="text-stone-500">东方哲学坐标测绘系统</p>
+        </div>
+        <div class="bg-stone-900/80 rounded-2xl p-6 border border-stone-800">
+          <label class="block text-sm text-stone-400 mb-2">输入兑换码</label>
+          <input id="auth-code" type="text" maxlength="8" placeholder="请输入8位兑换码" class="w-full px-4 py-3 bg-stone-800 rounded-lg text-white placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-600 text-center text-xl tracking-widest uppercase" />
+          <p id="error-msg" class="text-red-500 text-sm mt-2 text-center hidden"></p>
+          <button id="submit-btn" class="w-full mt-4 py-3 bg-gradient-to-r from-amber-700 to-red-900 rounded-lg font-semibold hover:from-amber-600 hover:to-red-800 transition-all">开始测绘</button>
+          <div class="mt-6 pt-4 border-t border-stone-800">
+            <p class="text-xs text-stone-500 text-center mb-2">🎁 测试码（任选一个）：</p>
+            <div class="grid grid-cols-2 gap-2 text-xs text-stone-400 font-mono">
+              <div>1. 2YYKSC5E</div>
+              <div>2. 46U3D92H</div>
+              <div>3. DM8WUWGK</div>
+              <div>4. PDXA7AGP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤2：禅意介绍页 -->
+    <div id="step2" class="step flex-col relative w-full h-screen bg-stone-950 text-stone-300 items-center justify-center p-6 select-none font-serif overflow-hidden">
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <svg class="w-[130vw] h-[130vw] opacity-[0.03] animate-spin-slow" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="95" stroke="#d6d3d1" stroke-width="0.8" />
+          <path d="M100 5 A95 95 0 0 1 100 195 A47.5 47.5 0 0 1 100 100 A47.5 47.5 0 0 0 100 5Z" fill="#d6d3d1" />
+          <circle cx="100" cy="52.5" r="11" fill="#1c1917" />
+          <circle cx="100" cy="147.5" r="11" fill="#d6d3d1" />
+        </svg>
+      </div>
+      <div class="space-y-8 text-center max-w-sm mb-28 z-10">
+        <h1 class="text-2xl tracking-[0.5em] text-stone-100">气局已开</h1>
+        <p class="text-sm tracking-widest leading-loose text-stone-500">天机幽微，动念即是因果。<br><br><span class="text-red-400 font-bold">请摒弃凡尘杂念。</span><br>敛息凝神，以直觉破阵。</p>
+      </div>
+      <div class="relative z-10 flex flex-col items-center gap-3">
+        <div class="relative w-28 h-28">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44" stroke="#292524" stroke-width="2.5" fill="none" />
+            <circle id="progress-arc" cx="50" cy="50" r="44" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="0 276.5" />
+          </svg>
+          <button id="long-press-btn" class="absolute inset-2 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center focus:outline-none active:scale-95 transition-transform duration-100">
+            <span id="press-text" class="text-xs tracking-widest text-stone-500">长按入局</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-stone-700 tracking-[0.3em]">持续长按直至圆满</p>
+        <button id="skip-to-test" class="mt-4 px-4 py-2 bg-stone-800 rounded-lg text-sm text-stone-400 hover:text-stone-200 transition-colors">或者点击这里直接开始测试</button>
+      </div>
+    </div>
+
+    <!-- 步骤3：测试页（简化版） -->
+    <div id="step3" class="step flex-col items-center justify-center min-h-screen px-4 py-8">
+      <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl font-bold mb-2">性格测试</h2>
+          <p class="text-stone-500">问题 <span id="q-current">1</span> / <span id="q-total">5</span></p>
+        </div>
+        <div class="bg-stone-900/80 rounded-2xl p-6 border border-stone-800 mb-4">
+          <p id="q-text" class="text-lg text-stone-200 text-center">1. 凝视天地初开的混沌，你的本能是？</p>
+        </div>
+        <div class="space-y-3">
+          <button data-option="0" class="option-btn w-full py-4 px-6 bg-stone-900/80 rounded-xl border border-stone-800 hover:border-amber-700 transition-all text-left">
+            <span class="font-semibold">A. 立极建阵</span>
+            <span class="block text-sm text-stone-500 mt-1">划定边界，建立秩序，让混沌成为可用之地</span>
+          </button>
+          <button data-option="1" class="option-btn w-full py-4 px-6 bg-stone-900/80 rounded-xl border border-stone-800 hover:border-amber-700 transition-all text-left">
+            <span class="font-semibold">B. 观其流变</span>
+            <span class="block text-sm text-stone-500 mt-1">静静凝视，等待混沌自己呈现出它的纹路</span>
+          </button>
+          <button data-option="2" class="option-btn w-full py-4 px-6 bg-stone-900/80 rounded-xl border border-stone-800 hover:border-amber-700 transition-all text-left">
+            <span class="font-semibold">C. 化气随形</span>
+            <span class="block text-sm text-stone-500 mt-1">放弃抵抗，让自己也成为混沌的一部分</span>
+          </button>
+          <button data-option="3" class="option-btn w-full py-4 px-6 bg-stone-900/80 rounded-xl border border-stone-800 hover:border-amber-700 transition-all text-left">
+            <span class="font-semibold">D. 寻根问源</span>
+            <span class="block text-sm text-stone-500 mt-1">拆解混沌，找到它最底层的生成规则</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤4：输入生日 -->
+    <div id="step4" class="step flex-col items-center justify-center min-h-screen px-4 py-8">
+      <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl font-bold mb-2">输入生辰信息</h2>
+          <p class="text-stone-500">请填写您的出生日期和时间</p>
+        </div>
+        <div class="bg-stone-900/80 rounded-2xl p-6 border border-stone-800">
+          <label class="block text-sm text-stone-400 mb-2">出生日期时间</label>
+          <input id="birth-date" type="datetime-local" class="w-full px-4 py-3 bg-stone-800 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-600" />
+          <button id="generate-btn" class="w-full mt-4 py-3 bg-gradient-to-r from-amber-700 to-red-900 rounded-lg font-semibold hover:from-amber-600 hover:to-red-800 transition-all">生成坐标图谱</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤5：结果页 -->
+    <div id="step5" class="step flex-col items-center justify-center min-h-screen px-4 py-8">
+      <div class="w-full max-w-md">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center shadow-lg bg-amber-700">
+            <span id="result-avatar" class="text-2xl font-bold text-white">参</span>
+          </div>
+          <h1 id="result-title" class="text-2xl font-bold tracking-wide text-stone-100">参天大树·甲木</h1>
+          <div id="result-tags" class="flex items-center justify-center gap-2 mt-2 flex-wrap">
+            <span class="text-xs px-2 py-0.5 rounded-full border border-amber-700 text-amber-600">辐射态</span>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-amber-700 text-amber-600">拓扑视野</span>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-amber-700 text-amber-600">绝对秩序</span>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="rounded-2xl p-5 border bg-stone-900/60 border-stone-800/50">
+            <h3 class="text-xs font-semibold tracking-widest uppercase mb-3 text-amber-600">近期状态锚定</h3>
+            <p class="text-stone-300 text-sm leading-relaxed">近期你处于能量外放的状态，适合开疆拓土，建立新的秩序。</p>
+          </div>
+          <div class="rounded-2xl p-5 border bg-stone-900/60 border-stone-800/50">
+            <h3 class="text-xs font-semibold tracking-widest uppercase mb-3 text-amber-600">核心特质</h3>
+            <p class="text-stone-300 text-sm leading-relaxed">你是甲木人，如参天大树般直立生长，天生具有领导者的气质。你正直、善良，有强烈的责任感，总是想要保护身边的人。</p>
+          </div>
+        </div>
+        <div class="mt-8 text-center">
+          <p class="text-stone-500 text-sm mb-4">这只是你性格的冰山一角，扫码解锁完整人生剧本！</p>
+          <button onclick="location.reload()" class="px-6 py-3 bg-stone-800 rounded-lg text-stone-400 hover:text-stone-200 transition-colors">重新测试</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 测试数据
+    const questions = [
+      { text: "1. 凝视天地初开的混沌，你的本能是？" },
+      { text: "2. 精气耗尽于何时？" },
+      { text: "3. 面对无主之地，你的本能？" },
+      { text: "4. 你的灵魂根底更接近于？" },
+      { text: "5. 驱动你前行的根本动力？" }
+    ];
+
+    const validCodes = ["2YYKSC5E", "46U3D92H", "DM8WUWGK", "PDXA7AGP", "JE6D74Z6"];
+    let currentQuestion = 0;
+
+    // 步骤切换函数
+    function goToStep(stepNum) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + stepNum).classList.add('active');
+    }
+
+    // 步骤1：提交兑换码
+    document.getElementById('submit-btn').addEventListener('click', function() {
+      const code = document.getElementById('auth-code').value.toUpperCase();
+      const errorMsg = document.getElementById('error-msg');
+      
+      if (!/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/.test(code)) {
+        errorMsg.textContent = '请输入正确的8位兑换码';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      if (!validCodes.includes(code)) {
+        errorMsg.textContent = '兑换码无效，请使用页面下方的测试码';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+      goToStep(2);
+    });
+
+    // 步骤2：长按功能
+    let pressTimer = null;
+    let progress = 0;
+    const longPressBtn = document.getElementById('long-press-btn');
+    const progressArc = document.getElementById('progress-arc');
+    const pressText = document.getElementById('press-text');
+
+    function startPress() {
+      progress = 0;
+      pressText.textContent = '入局中';
+      pressTimer = setInterval(() => {
+        progress += 2;
+        progressArc.style.strokeDasharray = `${progress * 2.765} 276.5`;
+        if (progress >= 100) {
+          clearInterval(pressTimer);
+          goToStep(3);
+        }
+      }, 30);
+    }
+
+    function stopPress() {
+      if (pressTimer) {
+        clearInterval
